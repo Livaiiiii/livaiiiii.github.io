@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TD1 — Série de Fourier (OML3)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .canvas-container { position: relative; width: 100%; height: 220px; overflow: hidden; }
+    .canvas-container canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <header class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 text-white border-b border-indigo-800/50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <nav class="flex flex-wrap items-center gap-2 text-xs font-mono-tech text-slate-400 mb-3">
+        <a href="../../../../" class="hover:text-cyan-400 transition">Accueil</a>
+        <span>/</span><a href="../../" class="hover:text-cyan-400 transition">geii / 2A</a>
+        <span>/</span><a href="../" class="hover:text-cyan-400 transition">oml3</a>
+        <span>/</span><span class="text-cyan-400 font-semibold">td1</span>
+      </nav>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">TD1 • Série de Fourier</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">TD1 — Série de Fourier (OML3)</h1>
+        </div>
+        <a href="../" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold border border-white/15 transition">← Sommaire OML3</a>
+      </div>
+    </div>
+  </header>
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <h2 class="text-xl font-bold text-slate-900">1. Formules & Démonstration (Série de Fourier)</h2>
+      <p class="text-sm text-slate-700">Signal créneau pair de période $T = 1\text{ ms}$ ($f_0 = 1\text{ kHz}$), valant $V_0$ sur $[-T/4, T/4]$ : $b_n = 0$ par parité, $a_0 = \frac{V_0}{2}$ et :</p>
+      <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 text-center">
+        $$a_n = \frac{2V_0}{\pi n}\sin\left(\frac{n\pi}{2}\right) = V_0\,\text{sinc}\left(\frac{n\pi}{2}\right)$$
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1"><span>Amplitude $V_0$ : <span id="td1-v0-val">5.0 V</span></span></div>
+          <input id="td1-v0" type="range" min="1" max="10" step="0.5" value="5" class="w-full accent-indigo-600 mb-3" />
+          <div class="flex justify-between text-xs font-semibold mb-1"><span>Harmoniques $N$ : <span id="td1-n-val">7</span></span></div>
+          <input id="td1-n" type="range" min="1" max="25" step="2" value="7" class="w-full accent-indigo-600 mb-3" />
+          <div class="flex justify-between text-xs font-semibold mb-1"><span>Décalage $t_0 / T$ : <span id="td1-shift-val">0</span></span></div>
+          <input id="td1-shift" type="range" min="0" max="0.5" step="0.025" value="0" class="w-full accent-indigo-600" />
+        </div>
+        <div class="canvas-container bg-slate-950 rounded-xl border border-slate-800">
+          <canvas id="c-td1-time"></canvas>
+        </div>
+      </div>
+      <div class="canvas-container bg-slate-950 rounded-xl border border-slate-800">
+        <canvas id="c-td1-spec"></canvas>
+      </div>
+    </div>
+    <script>
+      function drawTD1() {
+        const V0 = parseFloat(document.getElementById('td1-v0').value);
+        const N = parseInt(document.getElementById('td1-n').value);
+        const shift = parseFloat(document.getElementById('td1-shift').value);
+        document.getElementById('td1-v0-val').textContent = V0.toFixed(1) + ' V';
+        document.getElementById('td1-n-val').textContent = N;
+        document.getElementById('td1-shift-val').textContent = shift.toFixed(3);
+
+        const cTime = document.getElementById('c-td1-time');
+        const ctx = cTime.getContext('2d');
+        const w = cTime.width = cTime.parentElement.clientWidth;
+        const h = cTime.height = cTime.parentElement.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+        const midY = h * 0.72, scaleY = (h * 0.55) / 10;
+        ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+        // Signal idéal
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
+        for (let px = 0; px <= w; px++) {
+          const u = -0.5 + (px / w) * 2.0;
+          let ph = ((u - shift) % 1 + 1) % 1; if (ph > 0.5) ph -= 1;
+          const val = Math.abs(ph) <= 0.25 ? V0 : 0;
+          const py = midY - val * scaleY;
+          px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Somme de Fourier
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.beginPath();
+        for (let px = 0; px <= w; px++) {
+          const u = -0.5 + (px / w) * 2.0;
+          let sum = V0 / 2;
+          for (let n = 1; n <= N; n += 2) {
+            const an = (2 * V0 / (Math.PI * n)) * Math.sin(n * Math.PI / 2);
+            sum += an * Math.cos(2 * Math.PI * n * (u - shift));
+          }
+          const py = midY - sum * scaleY;
+          px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Spectre
+        const cSpec = document.getElementById('c-td1-spec');
+        const sctx = cSpec.getContext('2d');
+        const sw = cSpec.width = cSpec.parentElement.clientWidth;
+        const sh = cSpec.height = cSpec.parentElement.clientHeight;
+        sctx.clearRect(0, 0, sw, sh);
+        const base = sh - 28, pad = 40, plotW = sw - 2 * pad;
+        sctx.strokeStyle = '#475569'; sctx.beginPath(); sctx.moveTo(pad, base); sctx.lineTo(sw - pad, base); sctx.stroke();
+        for (let n = 0; n <= 9; n++) {
+          const x = pad + (n / 9) * plotW;
+          const amp = n === 0 ? V0 / 2 : (n % 2 === 1 ? (2 * V0) / (Math.PI * n) : 0);
+          const barH = (amp / 10) * (sh - 50);
+          sctx.strokeStyle = '#818cf8'; sctx.lineWidth = 3;
+          sctx.beginPath(); sctx.moveTo(x, base); sctx.lineTo(x, base - barH); sctx.stroke();
+          sctx.fillStyle = '#94a3b8'; sctx.font = '11px JetBrains Mono'; sctx.textAlign = 'center';
+          sctx.fillText(n + 'kHz', x, base + 16);
+        }
+      }
+      ['td1-v0', 'td1-n', 'td1-shift'].forEach(id => document.getElementById(id).addEventListener('input', drawTD1));
+      window.addEventListener('load', drawTD1);
+      window.addEventListener('resize', drawTD1);
+    </script>
+  </main>
+</body>
+</html>
