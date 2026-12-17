@@ -1,1 +1,694 @@
 
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Correction — Pots de Yaourt (GRAFCET & GEMMA) | BUT2 GEII</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            eng: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              200: '#bae0fd',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Styles dédiés à l'impression / export PDF */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      section { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .svg-container svg { max-width: 100% !important; height: auto !important; }
+    }
+
+    /* Styles SVG adaptatifs selon le thème clair/sombre */
+    .grafcet-svg text { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .grafcet-svg .label-sans { font-family: 'Inter', system-ui, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Barre de navigation supérieure -->
+  <header class="no-print sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-600 to-blue-800 text-white flex items-center justify-center font-mono font-bold text-sm shadow-sm shrink-0">
+          G8
+        </div>
+        <div class="truncate">
+          <div class="font-bold text-sm sm:text-base leading-tight truncate">Pots de Yaourt</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">BUT2 GEII • Auto3spe • IUT Montpellier</div>
+        </div>
+      </div>
+
+      <!-- Liens d'ancrage (Desktop) -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+        <a href="#s31" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">3.1 Tri Nature</a>
+        <a href="#s32" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">3.2 GEMMA</a>
+        <a href="#s33" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">3.3 Gestion</a>
+        <a href="#s34" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">3.4 Sécurité</a>
+      </nav>
+
+      <!-- Actions rapides -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="themeToggle" type="button" aria-label="Changer de thème"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <!-- Icône Soleil (affichée en mode sombre) -->
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Icône Lune (affichée en mode clair) -->
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="downloadBtn" type="button" title="Télécharger le fichier HTML pour GitHub"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+          </svg>
+          <span>Télécharger .html</span>
+        </button>
+
+        <button id="printBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"></path>
+          </svg>
+          <span class="hidden sm:inline">Imprimer / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- En-tête principal / Hero -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            BUT2 GEII • Automatique Industrielle (Auto3spe)
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Correction — Pots de Yaourt <span class="text-sky-600 dark:text-sky-400">(GRAFCET &amp; GEMMA)</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl">
+            Système automatisé de tri, datage et conditionnement de pots de yaourts natures (par paquets de 4) et à la fraise (par paquets de 6). Tous les détecteurs sont de type <strong>NO</strong>, sauf le bouton d'arrêt d'urgence <code class="font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">AU</code> qui est <strong>NF</strong>.
+          </p>
+        </div>
+
+        <!-- Résumé rapide E/S -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5 shrink-0 text-xs">
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-slate-500 dark:text-slate-400 font-medium mb-1">Détecteurs</div>
+            <div class="font-mono font-semibold text-slate-800 dark:text-slate-100">Dn, Pa0, Pa1, Ma0, Ma1, Pc0, Fn</div>
+          </div>
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-slate-500 dark:text-slate-400 font-medium mb-1">Pré-actionneurs</div>
+            <div class="font-mono font-semibold text-slate-800 dark:text-slate-100">yA, yC, yE, KM1, KM2, KM3</div>
+          </div>
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 col-span-2 sm:col-span-1 lg:col-span-2">
+            <div class="text-slate-500 dark:text-slate-400 font-medium mb-1">Boutons pupitre</div>
+            <div class="font-mono font-semibold text-slate-800 dark:text-slate-100">ACQ_DCY (NO) • AR (NO) • AU (NF)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation mobile par ancres -->
+      <div class="no-print mt-6 flex flex-wrap gap-2 md:hidden">
+        <a href="#s31" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">3.1 Tri Nature</a>
+        <a href="#s32" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">3.2 GEMMA</a>
+        <a href="#s33" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">3.3 Gestion</a>
+        <a href="#s34" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">3.4 Sécurité</a>
+      </div>
+    </section>
+
+    <!-- SECTION 3.1 : GRAFCET DE TRI DES POT NATURES -->
+    <section id="s31" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+        <div>
+          <span class="text-xs font-mono font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Question 3.1</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-0.5">Grafcet de tri des pots natures (<code class="font-mono text-sky-700 dark:text-sky-400">G8_tri_nature</code>)</h2>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 w-fit">
+          Étapes 50 → 57
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <!-- SVG GRAFCET G8_tri_nature -->
+        <div class="xl:col-span-2 svg-container overflow-x-auto rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 flex justify-center">
+          <svg class="grafcet-svg w-full max-w-[680px] h-auto text-slate-900 dark:text-slate-100" viewBox="0 0 680 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grafcet G8_tri_nature">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+              </marker>
+            </defs>
+
+            <!-- Titre interne -->
+            <text x="20" y="28" font-size="14" font-weight="700" class="fill-sky-600 dark:fill-sky-400">G8_tri_nature</text>
+
+            <!-- Retour boucle 55 -> 51 (à gauche) -->
+            <path d="M 165 605 L 65 605 L 65 148 L 285 148" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="72" y="380" font-size="11" class="fill-slate-500 dark:fill-slate-400 label-sans" transform="rotate(-90 72 380)">Boucle pot suivant (N &lt; 4)</text>
+
+            <!-- Retour boucle 57 -> 50 (à droite) -->
+            <path d="M 480 695 L 615 695 L 615 48 L 315 48" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="630" y="380" font-size="11" class="fill-slate-500 dark:fill-slate-400 label-sans" transform="rotate(90 630 380)">Plan 1 vide (N = 4 éjecté)</text>
+
+            <!-- Étape initiale 50 (double cadre) -->
+            <rect x="270" y="55" width="60" height="44" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <rect x="275" y="60" width="50" height="34" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="300" y="83" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">50</text>
+            <!-- Action associée 50 -->
+            <line x1="330" y1="77" x2="360" y2="77" stroke="currentColor" stroke-width="2"/>
+            <rect x="360" y="60" width="110" height="34" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="1.8"/>
+            <text x="415" y="82" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">N := 0</text>
+
+            <!-- Liaison 50 -> 51 & Transition Dn -->
+            <line x1="300" y1="99" x2="300" y2="165" stroke="currentColor" stroke-width="2"/>
+            <line x1="286" y1="126" x2="314" y2="126" stroke="currentColor" stroke-width="3"/>
+            <text x="322" y="131" font-size="13" font-weight="600" fill="currentColor">Dn</text>
+
+            <!-- Étape 51 -->
+            <rect x="270" y="165" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="300" y="193" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">51</text>
+            <!-- Action 51 -->
+            <line x1="330" y1="187" x2="360" y2="187" stroke="currentColor" stroke-width="2"/>
+            <rect x="360" y="170" width="110" height="34" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="1.8"/>
+            <text x="415" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">yA</text>
+            <text x="480" y="191" font-size="11" class="fill-slate-500 dark:fill-slate-400 label-sans">Sortie P1</text>
+
+            <!-- Transition Pa1 -->
+            <line x1="300" y1="209" x2="300" y2="255" stroke="currentColor" stroke-width="2"/>
+            <line x1="286" y1="232" x2="314" y2="232" stroke="currentColor" stroke-width="3"/>
+            <text x="322" y="237" font-size="13" font-weight="600" fill="currentColor">Pa1</text>
+
+            <!-- Étape 52 -->
+            <rect x="270" y="255" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="300" y="283" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">52</text>
+            <text x="342" y="282" font-size="11" class="fill-slate-500 dark:fill-slate-400 label-sans">Retour poussoir P1</text>
+
+            <!-- Transition Pa0 -->
+            <line x1="300" y1="299" x2="300" y2="345" stroke="currentColor" stroke-width="2"/>
+            <line x1="286" y1="322" x2="314" y2="322" stroke="currentColor" stroke-width="3"/>
+            <text x="322" y="327" font-size="13" font-weight="600" fill="currentColor">Pa0</text>
+
+            <!-- Étape 53 -->
+            <rect x="270" y="345" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="300" y="373" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">53</text>
+            <!-- Actions 53 -->
+            <line x1="330" y1="367" x2="360" y2="367" stroke="currentColor" stroke-width="2"/>
+            <rect x="360" y="350" width="75" height="34" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="1.8"/>
+            <text x="397" y="372" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">yE</text>
+            <rect x="435" y="350" width="110" height="34" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="1.8"/>
+            <text x="490" y="372" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">N := N + 1</text>
+
+            <!-- Transition Ma1 -->
+            <line x1="300" y1="389" x2="300" y2="435" stroke="currentColor" stroke-width="2"/>
+            <line x1="286" y1="412" x2="314" y2="412" stroke="currentColor" stroke-width="3"/>
+            <text x="322" y="417" font-size="13" font-weight="600" fill="currentColor">Ma1</text>
+
+            <!-- Étape 54 -->
+            <rect x="270" y="435" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="300" y="463" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">54</text>
+            <text x="342" y="462" font-size="11" class="fill-slate-500 dark:fill-slate-400 label-sans">Retour marqueur 1</text>
+
+            <!-- Divergence en OU -->
+            <line x1="300" y1="479" x2="300" y2="500" stroke="currentColor" stroke-width="2"/>
+            <line x1="165" y1="500" x2="450" y2="500" stroke="currentColor" stroke-width="2"/>
+
+            <!-- Branche gauche : Ma0.[N < 4] -> Étape 55 -->
+            <line x1="165" y1="500" x2="165" y2="545" stroke="currentColor" stroke-width="2"/>
+            <line x1="151" y1="523" x2="179" y2="523" stroke="currentColor" stroke-width="3"/>
+            <text x="186" y="528" font-size="12.5" font-weight="600" fill="currentColor">Ma0 · [N &lt; 4]</text>
+
+            <rect x="135" y="545" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="165" y="573" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">55</text>
+            <text x="205" y="572" font-size="11" class="fill-slate-500 dark:fill-slate-400 label-sans">Attente pot</text>
+
+            <!-- Transition Dn sous 55 -->
+            <line x1="165" y1="589" x2="165" y2="605" stroke="currentColor" stroke-width="2"/>
+            <line x1="151" y1="605" x2="179" y2="605" stroke="currentColor" stroke-width="3"/>
+            <text x="186" y="612" font-size="12.5" font-weight="600" fill="currentColor">Dn</text>
+
+            <!-- Branche droite : Ma0.[N = 4] -> Étape 56 -> Étape 57 -->
+            <line x1="450" y1="500" x2="450" y2="545" stroke="currentColor" stroke-width="2"/>
+            <line x1="436" y1="523" x2="464" y2="523" stroke="currentColor" stroke-width="3"/>
+            <text x="472" y="528" font-size="12.5" font-weight="600" fill="currentColor">Ma0 · [N = 4]</text>
+
+            <rect x="420" y="545" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="450" y="573" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">56</text>
+            <!-- Action 56 -->
+            <line x1="480" y1="567" x2="505" y2="567" stroke="currentColor" stroke-width="2"/>
+            <rect x="505" y="550" width="80" height="34" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="1.8"/>
+            <text x="545" y="572" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">yC</text>
+
+            <!-- Transition Fn -->
+            <line x1="450" y1="589" x2="450" y2="635" stroke="currentColor" stroke-width="2"/>
+            <line x1="436" y1="612" x2="464" y2="612" stroke="currentColor" stroke-width="3"/>
+            <text x="472" y="617" font-size="13" font-weight="600" fill="currentColor">Fn</text>
+
+            <!-- Étape 57 -->
+            <rect x="420" y="635" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="450" y="663" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">57</text>
+            <text x="490" y="662" font-size="11" class="fill-slate-500 dark:fill-slate-400 label-sans">Retour P3</text>
+
+            <!-- Transition Pc0 -->
+            <line x1="450" y1="679" x2="450" y2="695" stroke="currentColor" stroke-width="2"/>
+            <line x1="436" y1="695" x2="464" y2="695" stroke="currentColor" stroke-width="3"/>
+            <text x="472" y="700" font-size="13" font-weight="600" fill="currentColor">Pc0</text>
+            <line x1="450" y1="695" x2="480" y2="695" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <!-- Points clés explicatifs -->
+        <div class="space-y-4">
+          <div class="rounded-xl p-4 bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900">
+            <h3 class="font-semibold text-sm text-sky-900 dark:text-sky-200 mb-1.5">1. Étape d'attente 55 distincte de 50</h3>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              L'étape <strong>50</strong> signifie que le <em>plan 1 est vide</em> (aucun pot en cours). Si <code class="font-mono">N &lt; 4</code>, il y a déjà au moins un pot sur le plan : on doit donc attendre le suivant dans l'étape <strong>55</strong> pour ne pas autoriser un arrêt prématuré dans <code class="font-mono">G8_Gestion</code> (qui teste <code class="font-mono">X50 · X100</code>).
+            </p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h3 class="font-semibold text-sm text-slate-900 dark:text-slate-100 mb-1.5">2. Vérins monostables 4/2</h3>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Les distributeurs étant monostables, les ordres <code class="font-mono">yA</code>, <code class="font-mono">yE</code> et <code class="font-mono">yC</code> sont maintenus pendant toute la sortie de tige jusqu'aux capteurs <code class="font-mono">Pa1</code>, <code class="font-mono">Ma1</code> et <code class="font-mono">Fn</code>. Leur retour se fait automatiquement dès la désactivation de la commande.
+            </p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h3 class="font-semibold text-sm text-slate-900 dark:text-slate-100 mb-1.5">3. Incrémentation du compteur</h3>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Le compteur <code class="font-mono">N</code> est remis à zéro à l'étape <strong>50</strong> et incrémenté (<code class="font-mono">N := N + 1</code>) lors du datage à l'étape <strong>53</strong>, garantissant qu'on ne compte que des pots réellement datés.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3.2 : GEMMA -->
+    <section id="s32" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+        <div>
+          <span class="text-xs font-mono font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Question 3.2</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-0.5">Étude des modes de marche et d'arrêt (<span class="text-sky-700 dark:text-sky-400">GEMMA</span>)</h2>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 w-fit">
+          7 états actifs
+        </span>
+      </div>
+
+      <!-- Schéma visuel SVG simplifié des flux GEMMA -->
+      <div class="svg-container overflow-x-auto rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 mb-6 flex justify-center">
+        <svg class="grafcet-svg w-full max-w-[820px] h-auto text-slate-900 dark:text-slate-100" viewBox="0 0 820 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma des états et transitions du GEMMA">
+          <defs>
+            <marker id="garrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+            </marker>
+          </defs>
+
+          <!-- Zones A, F, D -->
+          <rect x="20" y="20" width="380" height="230" rx="10" class="fill-sky-50/40 dark:fill-sky-950/20 stroke-sky-300 dark:stroke-sky-800" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="34" y="42" font-size="11" font-weight="700" class="fill-sky-700 dark:fill-sky-400 label-sans">A • PROCÉDURES D'ARRÊT</text>
+
+          <rect x="420" y="20" width="380" height="230" rx="10" class="fill-emerald-50/40 dark:fill-emerald-950/20 stroke-emerald-300 dark:stroke-emerald-800" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="434" y="42" font-size="11" font-weight="700" class="fill-emerald-700 dark:fill-emerald-400 label-sans">F • PROCÉDURES DE FONCTIONNEMENT</text>
+
+          <rect x="20" y="270" width="380" height="90" rx="10" class="fill-rose-50/40 dark:fill-rose-950/20 stroke-rose-300 dark:stroke-rose-800" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="34" y="292" font-size="11" font-weight="700" class="fill-rose-700 dark:fill-rose-400 label-sans">D • PROCÉDURES EN DÉFAILLANCE</text>
+
+          <!-- A1 -->
+          <rect x="45" y="65" width="150" height="65" rx="6" class="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-500" stroke-width="2"/>
+          <text x="58" y="85" font-size="12" font-weight="700" class="fill-sky-700 dark:fill-sky-400">A1</text>
+          <text x="58" y="103" font-size="11" class="label-sans" fill="currentColor">Arrêt état initial</text>
+          <text x="58" y="119" font-size="10" class="fill-slate-500 dark:fill-slate-400">Plans vides, M1/2/3=0</text>
+
+          <!-- A5 -->
+          <rect x="45" y="160" width="150" height="65" rx="6" class="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-500" stroke-width="2"/>
+          <text x="58" y="180" font-size="12" font-weight="700" class="fill-sky-700 dark:fill-sky-400">A5</text>
+          <text x="58" y="198" font-size="11" class="label-sans" fill="currentColor">Préparation remise</text>
+          <text x="58" y="214" font-size="10" class="fill-slate-500 dark:fill-slate-400">Vérif plans, M1/2/3=1</text>
+
+          <!-- A2 -->
+          <rect x="230" y="160" width="150" height="65" rx="6" class="fill-white dark:fill-slate-900 stroke-sky-600 dark:stroke-sky-500" stroke-width="2"/>
+          <text x="243" y="180" font-size="12" font-weight="700" class="fill-sky-700 dark:fill-sky-400">A2</text>
+          <text x="243" y="198" font-size="11" class="label-sans" fill="currentColor">Arrêt fin de cycle</text>
+          <text x="243" y="214" font-size="10" class="fill-slate-500 dark:fill-slate-400">Vidage des 2 plans</text>
+
+          <!-- F2 -->
+          <rect x="445" y="65" width="150" height="65" rx="6" class="fill-white dark:fill-slate-900 stroke-emerald-600 dark:stroke-emerald-500" stroke-width="2"/>
+          <text x="458" y="85" font-size="12" font-weight="700" class="fill-emerald-700 dark:fill-emerald-400">F2</text>
+          <text x="458" y="103" font-size="11" class="label-sans" fill="currentColor">Marche préparation</text>
+          <text x="458" y="119" font-size="10" class="fill-slate-500 dark:fill-slate-400">Convoyeurs • 4 s</text>
+
+          <!-- F3 -->
+          <rect x="625" y="65" width="150" height="65" rx="6" class="fill-white dark:fill-slate-900 stroke-emerald-600 dark:stroke-emerald-500" stroke-width="2"/>
+          <text x="638" y="85" font-size="12" font-weight="700" class="fill-emerald-700 dark:fill-emerald-400">F3</text>
+          <text x="638" y="103" font-size="11" class="label-sans" fill="currentColor">Marche de clôture</text>
+          <text x="638" y="119" font-size="10" class="fill-slate-500 dark:fill-slate-400">M1=0 • M2/M3 : 8 s</text>
+
+          <!-- F1 -->
+          <rect x="445" y="160" width="330" height="65" rx="6" class="fill-white dark:fill-slate-900 stroke-emerald-600 dark:stroke-emerald-500" stroke-width="2.5"/>
+          <text x="458" y="182" font-size="13" font-weight="700" class="fill-emerald-700 dark:fill-emerald-400">F1</text>
+          <text x="485" y="182" font-size="12" font-weight="700" class="label-sans" fill="currentColor">Production normale</text>
+          <text x="458" y="205" font-size="10.5" class="fill-slate-500 dark:fill-slate-400">Tri simultané natures (4) &amp; fraises (6) • KM1, KM2, KM3 = 1</text>
+
+          <!-- D1 -->
+          <rect x="45" y="302" width="335" height="44" rx="6" class="fill-white dark:fill-slate-900 stroke-rose-600 dark:stroke-rose-500" stroke-width="2.5"/>
+          <text x="60" y="329" font-size="12.5" font-weight="700" class="fill-rose-700 dark:fill-rose-400">D1</text>
+          <text x="88" y="329" font-size="11.5" font-weight="600" class="label-sans" fill="currentColor">Arrêt d'urgence — Coupure instantanée</text>
+
+          <!-- Transitions -->
+          <!-- A1 -> F2 -->
+          <line x1="195" y1="92" x2="445" y2="92" stroke="currentColor" stroke-width="1.6" marker-end="url(#garrow)"/>
+          <rect x="275" y="75" width="76" height="18" rx="4" class="fill-slate-100 dark:fill-slate-800"/>
+          <text x="313" y="88" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">ACQ_DCY</text>
+
+          <!-- A5 -> F2 -->
+          <path d="M 195 170 L 210 170 L 210 112 L 445 112" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#garrow)"/>
+
+          <!-- F2 -> F1 -->
+          <line x1="520" y1="130" x2="520" y2="160" stroke="currentColor" stroke-width="1.6" marker-end="url(#garrow)"/>
+          <text x="528" y="149" font-size="10" font-weight="600" fill="currentColor">4s</text>
+
+          <!-- F1 -> A2 -->
+          <line x1="445" y1="192" x2="380" y2="192" stroke="currentColor" stroke-width="1.6" marker-end="url(#garrow)"/>
+          <text x="412" y="185" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">AR</text>
+
+          <!-- A2 -> F3 -->
+          <path d="M 305 160 L 305 142 L 690 142 L 690 130" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#garrow)"/>
+          <rect x="550" y="132" width="78" height="17" rx="4" class="fill-slate-100 dark:fill-slate-800"/>
+          <text x="589" y="144" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">X50 · X100</text>
+
+          <!-- F3 -> A1 -->
+          <path d="M 700 65 L 700 45 L 120 45 L 120 65" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#garrow)"/>
+          <text x="410" y="39" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">8s (évacuation convoyeurs 2 et 3)</text>
+
+          <!-- Tout état -> D1 -->
+          <line x1="280" y1="250" x2="280" y2="302" stroke="#e11d48" stroke-width="2" marker-end="url(#garrow)"/>
+          <text x="288" y="282" font-size="10.5" font-weight="700" class="fill-rose-600 dark:fill-rose-400">/AU (tout état)</text>
+
+          <!-- D1 -> A5 -->
+          <path d="M 120 302 L 120 225" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#garrow)"/>
+          <text x="128" y="282" font-size="10.5" font-weight="700" class="fill-sky-600 dark:fill-sky-400">AU</text>
+        </svg>
+      </div>
+
+      <!-- Tableau récapitulatif -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
+            <tr>
+              <th class="px-4 py-3 font-semibold w-20">État</th>
+              <th class="px-4 py-3 font-semibold w-56">Intitulé</th>
+              <th class="px-4 py-3 font-semibold">Description opérationnelle</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+              <td class="px-4 py-3 font-mono font-bold text-sky-600 dark:text-sky-400">A1</td>
+              <td class="px-4 py-3 font-medium">Arrêt dans état initial</td>
+              <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Machine à l'arrêt, convoyeurs coupés, plans 1 et 2 vides (<code class="font-mono">X50·X100</code>). En attente d'un appui sur <code class="font-mono">ACQ_DCY</code>.</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+              <td class="px-4 py-3 font-mono font-bold text-sky-600 dark:text-sky-400">A2</td>
+              <td class="px-4 py-3 font-medium">Arrêt demandé en fin de cycle</td>
+              <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Suite à <code class="font-mono">AR</code>, le tri continue jusqu'à ce que les deux plans soient vides (<code class="font-mono">X50·X100</code>). Convoyeurs en marche.</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+              <td class="px-4 py-3 font-mono font-bold text-sky-600 dark:text-sky-400">A5</td>
+              <td class="px-4 py-3 font-medium">Préparation remise en route</td>
+              <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Après défaillance (<code class="font-mono">D1</code>), convoyeurs en marche. L'opérateur vérifie/vide les plans 1 et 2 puis appuie sur <code class="font-mono">ACQ_DCY</code>.</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+              <td class="px-4 py-3 font-mono font-bold text-emerald-600 dark:text-emerald-400">F1</td>
+              <td class="px-4 py-3 font-medium">Production normale</td>
+              <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Tri, datage et éjection simultanés des pots natures (par 4) et fraises (par 6). <code class="font-mono">KM1, KM2, KM3</code> maintenus actifs.</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+              <td class="px-4 py-3 font-mono font-bold text-emerald-600 dark:text-emerald-400">F2</td>
+              <td class="px-4 py-3 font-medium">Marches de préparation</td>
+              <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Convoyeurs en marche pendant <strong>4 s</strong> après l'appui sur <code class="font-mono">ACQ_DCY</code> avant le lancement des opérations de tri.</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+              <td class="px-4 py-3 font-mono font-bold text-emerald-600 dark:text-emerald-400">F3</td>
+              <td class="px-4 py-3 font-medium">Marches de clôture</td>
+              <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Plans 1 et 2 vides : arrêt immédiat de <code class="font-mono">KM1</code>. <code class="font-mono">KM2</code> et <code class="font-mono">KM3</code> fonctionnent encore <strong>8 s</strong> avant arrêt complet.</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+              <td class="px-4 py-3 font-mono font-bold text-rose-600 dark:text-rose-400">D1</td>
+              <td class="px-4 py-3 font-medium">Arrêt d'urgence</td>
+              <td class="px-4 py-3 text-slate-600 dark:text-slate-300">Appui sur <code class="font-mono">AU</code> (<code class="font-mono">/AU = 1</code>). Coupure instantanée de tous les actionneurs et convoyeurs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTIONS 3.3 & 3.4 côte à côte sur grand écran -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+
+      <!-- SECTION 3.3 : GRAFCET DE GESTION -->
+      <section id="s33" class="xl:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm scroll-mt-20">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Question 3.3</span>
+            <h2 class="text-xl sm:text-2xl font-bold mt-0.5">Grafcet de gestion (<code class="font-mono text-sky-700 dark:text-sky-400">G8_Gestion</code>)</h2>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 w-fit">
+            Étapes 200 → 204
+          </span>
+        </div>
+
+        <div class="svg-container overflow-x-auto rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 flex justify-center">
+          <svg class="grafcet-svg w-full max-w-[720px] h-auto text-slate-900 dark:text-slate-100" viewBox="0 0 720 510" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grafcet G8_Gestion">
+            <defs>
+              <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+              </marker>
+            </defs>
+
+            <text x="16" y="26" font-size="14" font-weight="700" class="fill-sky-600 dark:fill-sky-400">G8_Gestion</text>
+
+            <!-- Boucle retour 204 -> 200 -->
+            <path d="M 90 480 L 32 480 L 32 34 L 90 34 L 90 50" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#arrow2)"/>
+
+            <!-- Étape initiale 200 -->
+            <rect x="60" y="50" width="60" height="44" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <rect x="65" y="55" width="50" height="34" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="90" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">200</text>
+            <line x1="120" y1="72" x2="146" y2="72" stroke="currentColor" stroke-width="2"/>
+            <!-- Actions 200 -->
+            <rect x="146" y="55" width="118" height="34" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="1.8"/>
+            <text x="205" y="77" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">KM1 · KM2 · KM3</text>
+            <!-- Forçage vide -->
+            <rect x="264" y="55" width="142" height="34" rx="2" class="fill-sky-50 dark:fill-sky-950/60 stroke-sky-600 dark:stroke-sky-500" stroke-width="2"/>
+            <text x="335" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">G8_tri_nature{ }</text>
+            <rect x="406" y="55" width="142" height="34" rx="2" class="fill-sky-50 dark:fill-sky-950/60 stroke-sky-600 dark:stroke-sky-500" stroke-width="2"/>
+            <text x="477" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">G8_tri_fraise{ }</text>
+
+            <!-- Transition ACQ_DCY -->
+            <line x1="90" y1="94" x2="90" y2="140" stroke="currentColor" stroke-width="2"/>
+            <line x1="76" y1="117" x2="104" y2="117" stroke="currentColor" stroke-width="3"/>
+            <text x="114" y="122" font-size="12.5" font-weight="600" fill="currentColor">ACQ_DCY</text>
+
+            <!-- Étape 201 (F2) -->
+            <rect x="60" y="140" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="168" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">201</text>
+            <line x1="120" y1="162" x2="146" y2="162" stroke="currentColor" stroke-width="2"/>
+            <rect x="146" y="145" width="118" height="34" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="1.8"/>
+            <text x="205" y="167" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">KM1 · KM2 · KM3</text>
+            <rect x="264" y="145" width="166" height="34" rx="2" class="fill-emerald-50 dark:fill-emerald-950/60 stroke-emerald-600 dark:stroke-emerald-500" stroke-width="2"/>
+            <text x="347" y="167" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">G8_tri_nature{INIT}</text>
+            <rect x="430" y="145" width="166" height="34" rx="2" class="fill-emerald-50 dark:fill-emerald-950/60 stroke-emerald-600 dark:stroke-emerald-500" stroke-width="2"/>
+            <text x="513" y="167" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">G8_tri_fraise{INIT}</text>
+
+            <!-- Transition 4s / X201 -->
+            <line x1="90" y1="184" x2="90" y2="230" stroke="currentColor" stroke-width="2"/>
+            <line x1="76" y1="207" x2="104" y2="207" stroke="currentColor" stroke-width="3"/>
+            <text x="114" y="212" font-size="12.5" font-weight="600" fill="currentColor">4s / X201</text>
+
+            <!-- Étape 202 (F1) -->
+            <rect x="60" y="230" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">202</text>
+            <line x1="120" y1="252" x2="146" y2="252" stroke="currentColor" stroke-width="2"/>
+            <rect x="146" y="235" width="118" height="34" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="1.8"/>
+            <text x="205" y="257" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">KM1 · KM2 · KM3</text>
+            <text x="278" y="256" font-size="11" class="fill-slate-500 dark:fill-slate-400 label-sans">Production normale (plus de forçage)</text>
+
+            <!-- Transition AR -->
+            <line x1="90" y1="274" x2="90" y2="320" stroke="currentColor" stroke-width="2"/>
+            <line x1="76" y1="297" x2="104" y2="297" stroke="currentColor" stroke-width="3"/>
+            <text x="114" y="302" font-size="12.5" font-weight="600" fill="currentColor">AR</text>
+
+            <!-- Étape 203 (A2) -->
+            <rect x="60" y="320" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="348" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">203</text>
+            <line x1="120" y1="342" x2="146" y2="342" stroke="currentColor" stroke-width="2"/>
+            <rect x="146" y="325" width="118" height="34" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="1.8"/>
+            <text x="205" y="347" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">KM1 · KM2 · KM3</text>
+            <text x="278" y="346" font-size="11" class="fill-slate-500 dark:fill-slate-400 label-sans">Arrêt demandé (vidage des 2 plans)</text>
+
+            <!-- Transition X50 . X100 -->
+            <line x1="90" y1="364" x2="90" y2="410" stroke="currentColor" stroke-width="2"/>
+            <line x1="76" y1="387" x2="104" y2="387" stroke="currentColor" stroke-width="3"/>
+            <text x="114" y="392" font-size="12.5" font-weight="600" fill="currentColor">X50 · X100</text>
+
+            <!-- Étape 204 (F3) -->
+            <rect x="60" y="410" width="60" height="44" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="90" y="438" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">204</text>
+            <line x1="120" y1="432" x2="146" y2="432" stroke="currentColor" stroke-width="2"/>
+            <rect x="146" y="415" width="118" height="34" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="1.8"/>
+            <text x="205" y="437" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">KM2 · KM3</text>
+            <rect x="264" y="415" width="142" height="34" rx="2" class="fill-sky-50 dark:fill-sky-950/60 stroke-sky-600 dark:stroke-sky-500" stroke-width="2"/>
+            <text x="335" y="437" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">G8_tri_nature{ }</text>
+            <rect x="406" y="415" width="142" height="34" rx="2" class="fill-sky-50 dark:fill-sky-950/60 stroke-sky-600 dark:stroke-sky-500" stroke-width="2"/>
+            <text x="477" y="437" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">G8_tri_fraise{ }</text>
+
+            <!-- Transition 8s / X204 -->
+            <line x1="90" y1="454" x2="90" y2="480" stroke="currentColor" stroke-width="2"/>
+            <line x1="76" y1="480" x2="104" y2="480" stroke="currentColor" stroke-width="3"/>
+            <text x="114" y="485" font-size="12.5" font-weight="600" fill="currentColor">8s / X204</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- SECTION 3.4 : GRAFCET DE SÉCURITÉ -->
+      <section id="s34" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm scroll-mt-20">
+        <div class="mb-6">
+          <span class="text-xs font-mono font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">Question 3.4</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-0.5">Grafcet de sécurité (<code class="font-mono text-rose-600 dark:text-rose-400">G8_sécurité</code>)</h2>
+        </div>
+
+        <div class="svg-container overflow-x-auto rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 flex justify-center mb-4">
+          <svg class="grafcet-svg w-full max-w-[360px] h-auto text-slate-900 dark:text-slate-100" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grafcet G8_sécurité">
+            <defs>
+              <marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+              </marker>
+            </defs>
+
+            <text x="14" y="24" font-size="13" font-weight="700" class="fill-rose-600 dark:fill-rose-400">G8_sécurité</text>
+
+            <!-- Retour boucle 3 -> 1 -->
+            <path d="M 65 322 L 24 322 L 24 34 L 65 34 L 65 50" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#arrow3)"/>
+
+            <!-- Étape initiale 1 -->
+            <rect x="40" y="50" width="50" height="42" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <rect x="45" y="55" width="40" height="32" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="65" y="77" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">1</text>
+            <text x="104" y="76" font-size="11" class="fill-slate-500 dark:fill-slate-400 label-sans">Fonctionnement normal</text>
+
+            <!-- Transition /AU -->
+            <line x1="65" y1="92" x2="65" y2="145" stroke="currentColor" stroke-width="2"/>
+            <line x1="51" y1="118" x2="79" y2="118" stroke="currentColor" stroke-width="3"/>
+            <text x="88" y="123" font-size="13" font-weight="700" class="fill-rose-600 dark:fill-rose-400">/AU</text>
+
+            <!-- Étape 2 (Forçage vide) -->
+            <rect x="40" y="145" width="50" height="42" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="65" y="172" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">2</text>
+            <line x1="90" y1="166" x2="112" y2="166" stroke="currentColor" stroke-width="2"/>
+            <rect x="112" y="142" width="160" height="24" rx="2" class="fill-rose-50 dark:fill-rose-950/60 stroke-rose-600 dark:stroke-rose-500" stroke-width="1.8"/>
+            <text x="192" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">G8_Gestion{ }</text>
+            <rect x="112" y="166" width="160" height="24" rx="2" class="fill-rose-50 dark:fill-rose-950/60 stroke-rose-600 dark:stroke-rose-500" stroke-width="1.8"/>
+            <text x="192" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">G8_tri_nature{ }</text>
+            <rect x="112" y="190" width="160" height="24" rx="2" class="fill-rose-50 dark:fill-rose-950/60 stroke-rose-600 dark:stroke-rose-500" stroke-width="1.8"/>
+            <text x="192" y="206" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">G8_tri_fraise{ }</text>
+
+            <!-- Transition AU -->
+            <line x1="65" y1="187" x2="65" y2="255" stroke="currentColor" stroke-width="2"/>
+            <line x1="51" y1="226" x2="79" y2="226" stroke="currentColor" stroke-width="3"/>
+            <text x="88" y="231" font-size="13" font-weight="700" class="fill-sky-600 dark:fill-sky-400">AU</text>
+
+            <!-- Étape 3 (Relance INIT) -->
+            <rect x="40" y="255" width="50" height="42" rx="2" class="fill-white dark:fill-slate-900" stroke="currentColor" stroke-width="2"/>
+            <text x="65" y="282" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">3</text>
+            <line x1="90" y1="276" x2="112" y2="276" stroke="currentColor" stroke-width="2"/>
+            <rect x="112" y="259" width="160" height="34" rx="2" class="fill-emerald-50 dark:fill-emerald-950/60 stroke-emerald-600 dark:stroke-emerald-500" stroke-width="1.8"/>
+            <text x="192" y="281" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">G8_Gestion{INIT}</text>
+
+            <!-- Transition 1 -->
+            <line x1="65" y1="297" x2="65" y2="322" stroke="currentColor" stroke-width="2"/>
+            <line x1="51" y1="322" x2="79" y2="322" stroke="currentColor" stroke-width="3"/>
+            <text x="88" y="327" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+          </svg>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          Le bouton <code class="font-mono font-semibold">AU</code> est <strong>Normalement Fermé (NF)</strong> : au repos <code class="font-mono">AU = 1</code>, lorsqu'il est appuyé <code class="font-mono">/AU = 1</code>. L'étape <strong>2</strong> fige/coupe instantanément tous les grafcets. Au relâchement, l'étape <strong>3</strong> relance <code class="font-mono">G8_Gestion</code> à l'étape <strong>200</strong> (convoyeurs en marche).
+        </p>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="no-print border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+    Correction • Pots de Yaourt (BUT2 GEII — Auto3spe, IUT de Montpellier) • Page autonome prête pour GitHub Pages
+  </footer>
+
+  <script>
+    // Gestion du thème clair / sombre avec persistance localStorage
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('theme');
+
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      htmlEl.classList.add('dark');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Bouton Imprimer / Export PDF
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Bouton Télécharger le fichier HTML autonome
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
+
