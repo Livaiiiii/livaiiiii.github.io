@@ -1,0 +1,807 @@
+
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TP Automatisme — Traitement de surface (ST & Ladder)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Coloration syntaxique ST (Structured Text) */
+    .st-kw { color: #0284c7; font-weight: 600; }
+    .dark .st-kw { color: #38bdf8; }
+    .st-type { color: #7c3aed; font-weight: 600; }
+    .dark .st-type { color: #c084fc; }
+    .st-cmt { color: #64748b; font-style: italic; }
+    .dark .st-cmt { color: #94a3b8; }
+    .st-var { color: #0f766e; }
+    .dark .st-var { color: #2dd4bf; }
+    .st-num { color: #c2410c; }
+    .dark .st-num { color: #fb923c; }
+
+    /* Effets LED industrielles */
+    .led-blue-on { background: radial-gradient(circle at 35% 35%, #e0f2fe, #0ea5e9 55%, #0369a1); box-shadow: 0 0 18px #0ea5e9, 0 0 6px #bae6fd inset; }
+    .led-red-on { background: radial-gradient(circle at 35% 35%, #fee2e2, #ef4444 55%, #991b1b); box-shadow: 0 0 18px #ef4444, 0 0 6px #fecaca inset; }
+    .led-green-on { background: radial-gradient(circle at 35% 35%, #dcfce7, #22c55e 55%, #15803d); box-shadow: 0 0 18px #22c55e, 0 0 6px #bbf7d0 inset; }
+    .led-orange-on { background: radial-gradient(circle at 35% 35%, #ffedd5, #f97316 55%, #9a3412); box-shadow: 0 0 18px #f97316, 0 0 6px #fed7aa inset; }
+    .led-off { background: radial-gradient(circle at 35% 35%, #475569, #1e293b 70%); box-shadow: inset 0 2px 6px rgba(0,0,0,0.6); }
+
+    /* Styles SVG Ladder */
+    .ld-svg text { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .ld-svg .ld-sans { font-family: 'Inter', system-ui, sans-serif; }
+
+    /* Impression / PDF */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .tab-panel { display: block !important; page-break-after: always; }
+      section, .card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Barre de navigation supérieure -->
+  <header class="no-print sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-700 text-white flex items-center justify-center font-mono font-bold text-xs shadow-sm shrink-0">
+          IEC
+        </div>
+        <div class="truncate">
+          <div class="font-bold text-sm sm:text-base leading-tight truncate">Traitement de surface</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">TP Automatique • ST &amp; Ladder • Unity Pro / Control Expert</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[11px] font-mono text-emerald-700 dark:text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>SIM 127.0.0.1</span>
+        </div>
+
+        <button id="themeToggle" type="button" aria-label="Changer de thème"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="downloadBtn" type="button"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+          </svg>
+          <span>Télécharger .html</span>
+        </button>
+
+        <button id="printBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"></path>
+          </svg>
+          <span class="hidden sm:inline">Imprimer / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Bandeau d'état des horloges système + Notes IP/Sécurité -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div>
+          <div class="text-xs font-mono font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Bits système API (Temps réel)</div>
+          <h1 class="text-lg sm:text-xl font-bold mt-0.5">Correction &amp; Simulation SCADA — Traitement de surface</h1>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <span id="sysS6Dot" class="w-3.5 h-3.5 rounded-full led-off transition-all duration-75"></span>
+            <div class="leading-tight">
+              <div class="font-mono text-xs font-bold">%S6</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">1 Hz</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <span id="sysS4Dot" class="w-3.5 h-3.5 rounded-full led-off"></span>
+            <div class="leading-tight">
+              <div class="font-mono text-xs font-bold">%S4</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">10 Hz</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Note pédagogique IP / Sécurité automate -->
+      <div class="card rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/70 p-4 text-xs space-y-1.5 shadow-sm">
+        <div class="font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          </svg>
+          Configuration &amp; Sécurité API
+        </div>
+        <p class="text-amber-900/80 dark:text-amber-200/80 leading-relaxed">
+          <strong>Simulation :</strong> IP <code class="font-mono font-semibold">127.0.0.1</code>. <strong>Maquette (Ex. 6) :</strong> basculer sur l'IP réelle de l'automate et vérifier avec l'enseignant. <strong>Zéro plantage :</strong> pas de boucle <code class="font-mono">WHILE</code> bloquante, toujours tester les fronts (<code class="font-mono">R_TRIG</code> / <code class="font-mono">↑P</code>).
+        </p>
+      </div>
+    </div>
+
+    <!-- Barre d'onglets -->
+    <nav class="no-print flex flex-wrap gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm" role="tablist">
+      <button data-tab="ex4" class="tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow-sm">
+        Ex. 4 • clignotement_simple (/6)
+      </button>
+      <button data-tab="ex5" class="tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        Ex. 5 • clignotement_complicado (/7)
+      </button>
+      <button data-tab="ex6" class="tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        Ex. 6 • char_yo Chariot (/7)
+      </button>
+    </nav>
+
+    <!-- ============================================================
+         ONGLET 1 : EXERCICE 4 — clignotement_simple
+         ============================================================ -->
+    <section id="tab-ex4" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- Cahier des charges + Simulateur -->
+        <div class="xl:col-span-1 card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+          <div>
+            <span class="text-xs font-mono font-semibold text-sky-600 dark:text-sky-400 uppercase">Écran d'exploitation • Simulation</span>
+            <h2 class="text-lg font-bold mt-0.5">Exercice 4 — Clignotement simple</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+              Entrée <code class="font-mono">Marche</code> maintenue (1 = clignote, 0 = éteint). Entrée <code class="font-mono">Horloge</code> (rapport cyclique 1/2 : <code class="font-mono">%S6</code> 1 Hz, <code class="font-mono">%S4</code> 10 Hz).
+            </p>
+          </div>
+
+          <!-- Pupitre interactif Ex 4 -->
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-4">
+            <!-- Voie 1 : Bleu 1 Hz -->
+            <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-3">
+                <div id="ledBleu" class="w-10 h-10 rounded-full led-off shrink-0"></div>
+                <div>
+                  <div class="text-xs font-bold">Voyant Bleu (1 Hz)</div>
+                  <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Horloge : %S6</div>
+                </div>
+              </div>
+              <button id="btnCdHaut" type="button"
+                class="px-3 py-2 rounded-lg text-xs font-mono font-bold border-2 border-sky-600 text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition-all active:scale-95">
+                CD_BP_haut : <span id="lblCdHaut">0</span>
+              </button>
+            </div>
+
+            <!-- Voie 2 : Rouge 10 Hz -->
+            <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-3">
+                <div id="ledRouge" class="w-10 h-10 rounded-full led-off shrink-0"></div>
+                <div>
+                  <div class="text-xs font-bold">Voyant Rouge (10 Hz)</div>
+                  <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Horloge : %S4</div>
+                </div>
+              </div>
+              <button id="btnCdBas" type="button"
+                class="px-3 py-2 rounded-lg text-xs font-mono font-bold border-2 border-rose-600 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-all active:scale-95">
+                CD_BP_bas : <span id="lblCdBas">0</span>
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Clique sur chaque bouton pour simuler un interrupteur maintenu (0 ↔ 1).
+          </p>
+        </div>
+
+        <!-- Code ST + Schéma Ladder -->
+        <div class="xl:col-span-2 space-y-6">
+          <!-- Code ST -->
+          <div class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">Structured Text (ST) — DFB clignotement_simple &amp; Appel</span>
+              <button data-copy="code-st-4" class="copy-btn no-print px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors">
+                Copier
+              </button>
+            </div>
+            <pre id="code-st-4" class="p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed"><code><span class="st-cmt">(* ===== DÉCLARATION DU BLOC FONCTION (DFB) ===== *)</span>
+<span class="st-kw">FUNCTION_BLOCK</span> <span class="st-type">clignotement_simple</span>
+<span class="st-kw">VAR_INPUT</span>
+    <span class="st-var">Marche</span>  : <span class="st-type">BOOL</span>;  <span class="st-cmt">(* 1 = autorise le clignotement, 0 = éteint *)</span>
+    <span class="st-var">Horloge</span> : <span class="st-type">BOOL</span>;  <span class="st-cmt">(* Bit système rapport cyclique 1/2 : %S6 ou %S4 *)</span>
+<span class="st-kw">END_VAR</span>
+<span class="st-kw">VAR_OUTPUT</span>
+    <span class="st-var">Voyant</span>  : <span class="st-type">BOOL</span>;  <span class="st-cmt">(* Commande directe du voyant *)</span>
+<span class="st-kw">END_VAR</span>
+
+<span class="st-cmt">(* Logique interne : un simple ET logique *)</span>
+<span class="st-var">Voyant</span> := <span class="st-var">Marche</span> <span class="st-kw">AND</span> <span class="st-var">Horloge</span>;
+<span class="st-kw">END_FUNCTION_BLOCK</span>
+
+<span class="st-cmt">(* ===== APPELS DANS LE PROGRAMME PRINCIPAL (MAST) ===== *)</span>
+<span class="st-var">Inst_Bleu_1Hz</span>(
+    <span class="st-var">Marche</span>  := <span class="st-var">CD_BP_haut</span>,
+    <span class="st-var">Horloge</span> := <span class="st-var">%S6</span>,          <span class="st-cmt">(* Base de temps 1 Hz *)</span>
+    <span class="st-var">Voyant</span>  =&gt; <span class="st-var">Voyant_Bleu</span>
+);
+
+<span class="st-var">Inst_Rouge_10Hz</span>(
+    <span class="st-var">Marche</span>  := <span class="st-var">CD_BP_bas</span>,
+    <span class="st-var">Horloge</span> := <span class="st-var">%S4</span>,          <span class="st-cmt">(* Base de temps 10 Hz / 100 ms *)</span>
+    <span class="st-var">Voyant</span>  =&gt; <span class="st-var">Voyant_Rouge</span>
+);</code></pre>
+          </div>
+
+          <!-- Schéma Ladder SVG -->
+          <div class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">Schéma Ladder (LD) — Logique interne &amp; Réseaux d'appel</span>
+            </div>
+            <div class="p-4 overflow-x-auto bg-slate-50 dark:bg-slate-950 flex justify-center">
+              <svg class="ld-svg w-full max-w-[680px] h-auto text-slate-900 dark:text-slate-100" viewBox="0 0 680 185" xmlns="http://www.w3.org/2000/svg">
+                <!-- Barres d'alimentation gauche et droite -->
+                <line x1="25" y1="15" x2="25" y2="170" stroke="currentColor" stroke-width="3"/>
+                <line x1="655" y1="15" x2="655" y2="170" stroke="currentColor" stroke-width="3"/>
+
+                <!-- Réseau 1 : Interne clignotement_simple -->
+                <text x="40" y="30" font-size="11" font-weight="700" class="fill-sky-600 dark:fill-sky-400 ld-sans">Interne DFB clignotement_simple</text>
+                <line x1="25" y1="68" x2="120" y2="68" stroke="currentColor" stroke-width="2"/>
+                <!-- Contact NO Marche -->
+                <line x1="120" y1="53" x2="120" y2="83" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="142" y1="53" x2="142" y2="83" stroke="currentColor" stroke-width="2.5"/>
+                <text x="131" y="45" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Marche</text>
+                <line x1="142" y1="68" x2="270" y2="68" stroke="currentColor" stroke-width="2"/>
+                <!-- Contact NO Horloge -->
+                <line x1="270" y1="53" x2="270" y2="83" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="292" y1="53" x2="292" y2="83" stroke="currentColor" stroke-width="2.5"/>
+                <text x="281" y="45" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Horloge</text>
+                <line x1="292" y1="68" x2="540" y2="68" stroke="currentColor" stroke-width="2"/>
+                <!-- Bobine Voyant -->
+                <path d="M 548 53 A 16 16 0 0 0 548 83" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M 564 53 A 16 16 0 0 1 564 83" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <text x="556" y="45" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Voyant</text>
+                <line x1="572" y1="68" x2="655" y2="68" stroke="currentColor" stroke-width="2"/>
+
+                <!-- Réseau 2 : Appels directs équivalents -->
+                <text x="40" y="108" font-size="11" font-weight="700" class="fill-slate-500 dark:fill-slate-400 ld-sans">Appels équivalents (Bleu 1Hz / Rouge 10Hz)</text>
+                <line x1="25" y1="142" x2="120" y2="142" stroke="currentColor" stroke-width="2"/>
+                <line x1="120" y1="127" x2="120" y2="157" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="142" y1="127" x2="142" y2="157" stroke="currentColor" stroke-width="2.5"/>
+                <text x="131" y="120" text-anchor="middle" font-size="10.5" fill="currentColor">CD_BP_haut</text>
+                <line x1="142" y1="142" x2="270" y2="142" stroke="currentColor" stroke-width="2"/>
+                <line x1="270" y1="127" x2="270" y2="157" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="292" y1="127" x2="292" y2="157" stroke="currentColor" stroke-width="2.5"/>
+                <text x="281" y="120" text-anchor="middle" font-size="10.5" fill="currentColor">%S6 (1Hz)</text>
+                <line x1="292" y1="142" x2="540" y2="142" stroke="currentColor" stroke-width="2"/>
+                <path d="M 548 127 A 16 16 0 0 0 548 157" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M 564 127 A 16 16 0 0 1 564 157" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <text x="556" y="120" text-anchor="middle" font-size="10.5" fill="currentColor">Voyant_Bleu</text>
+                <line x1="572" y1="142" x2="655" y2="142" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ONGLET 2 : EXERCICE 5 — clignotement_complicado
+         ============================================================ -->
+    <section id="tab-ex5" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- Simulateur -->
+        <div class="xl:col-span-1 card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+          <div>
+            <span class="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 uppercase">Écran d'exploitation • Bascule T</span>
+            <h2 class="text-lg font-bold mt-0.5">Exercice 5 — Clignotement complicado</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+              Entrée <code class="font-mono">Marche</code> monostable : le 1er appui active le clignotement, le 2e appui éteint. Un seul bouton <code class="font-mono">CG_BP_bas</code> pilote les deux voyants.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-4">
+            <!-- Bouton monostable unique -->
+            <button id="btnCgBas" type="button"
+              class="w-full py-3 px-4 rounded-xl text-sm font-mono font-bold bg-gradient-to-b from-slate-700 to-slate-900 hover:from-slate-600 hover:to-slate-800 text-white border border-slate-600 shadow-md active:translate-y-0.5 transition-all">
+              IMPULSION CG_BP_bas (↑P)
+            </button>
+
+            <!-- État interne bascule -->
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
+              <span class="text-slate-500 dark:text-slate-400">Bascule interne <code class="font-bold">Etat</code> :</span>
+              <span id="lblEtatBascule" class="font-bold text-slate-500">0 (ARRÊT)</span>
+            </div>
+
+            <!-- Voyants -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center gap-2">
+                <div id="ledVert" class="w-11 h-11 rounded-full led-off"></div>
+                <div class="text-xs font-bold">Vert (1 Hz)</div>
+                <div class="text-[10px] font-mono text-slate-500">%S6</div>
+              </div>
+              <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center gap-2">
+                <div id="ledOrange" class="w-11 h-11 rounded-full led-off"></div>
+                <div class="text-xs font-bold">Orange (10 Hz)</div>
+                <div class="text-[10px] font-mono text-slate-500">%S4</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code ST + Schéma Ladder -->
+        <div class="xl:col-span-2 space-y-6">
+          <!-- Code ST -->
+          <div class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">Structured Text (ST) — DFB clignotement_complicado</span>
+              <button data-copy="code-st-5" class="copy-btn no-print px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors">
+                Copier
+              </button>
+            </div>
+            <pre id="code-st-5" class="p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed"><code><span class="st-kw">FUNCTION_BLOCK</span> <span class="st-type">clignotement_complicado</span>
+<span class="st-kw">VAR_INPUT</span>
+    <span class="st-var">Marche</span>  : <span class="st-type">BOOL</span>;  <span class="st-cmt">(* Bouton poussoir monostable *)</span>
+    <span class="st-var">Horloge</span> : <span class="st-type">BOOL</span>;  <span class="st-cmt">(* Bit système rapport cyclique 1/2 *)</span>
+<span class="st-kw">END_VAR</span>
+<span class="st-kw">VAR_OUTPUT</span>
+    <span class="st-var">Voyant</span>  : <span class="st-type">BOOL</span>;
+<span class="st-kw">END_VAR</span>
+<span class="st-kw">VAR</span>
+    <span class="st-var">Mem_Marche</span> : <span class="st-type">BOOL</span> := <span class="st-num">FALSE</span>;  <span class="st-cmt">(* Mémoire cycle précédent pour front montant *)</span>
+    <span class="st-var">FM_Marche</span>  : <span class="st-type">BOOL</span>;            <span class="st-cmt">(* Impulsion front montant *)</span>
+    <span class="st-var">Etat</span>       : <span class="st-type">BOOL</span> := <span class="st-num">FALSE</span>;  <span class="st-cmt">(* État mémorisé de la bascule T *)</span>
+<span class="st-kw">END_VAR</span>
+
+<span class="st-cmt">(* 1. Détection de front montant (portable sans instance R_TRIG) *)</span>
+<span class="st-var">FM_Marche</span>  := <span class="st-var">Marche</span> <span class="st-kw">AND NOT</span> <span class="st-var">Mem_Marche</span>;
+<span class="st-var">Mem_Marche</span> := <span class="st-var">Marche</span>;
+
+<span class="st-cmt">(* 2. Bascule T (Télérupteur) *)</span>
+<span class="st-kw">IF</span> <span class="st-var">FM_Marche</span> <span class="st-kw">THEN</span>
+    <span class="st-var">Etat</span> := <span class="st-kw">NOT</span> <span class="st-var">Etat</span>;
+<span class="st-kw">END_IF</span>;
+
+<span class="st-cmt">(* 3. Commande du voyant *)</span>
+<span class="st-var">Voyant</span> := <span class="st-var">Etat</span> <span class="st-kw">AND</span> <span class="st-var">Horloge</span>;
+<span class="st-kw">END_FUNCTION_BLOCK</span>
+
+<span class="st-cmt">(* ===== APPELS DANS LE PROGRAMME PRINCIPAL (MAST) ===== *)</span>
+<span class="st-var">Inst_Vert_1Hz</span> (<span class="st-var">Marche</span> := <span class="st-var">CG_BP_bas</span>, <span class="st-var">Horloge</span> := <span class="st-var">%S6</span>, <span class="st-var">Voyant</span> =&gt; <span class="st-var">Voyant_Vert</span>);
+<span class="st-var">Inst_Orange_10Hz</span>(<span class="st-var">Marche</span> := <span class="st-var">CG_BP_bas</span>, <span class="st-var">Horloge</span> := <span class="st-var">%S4</span>, <span class="st-var">Voyant</span> =&gt; <span class="st-var">Voyant_Orange</span>);</code></pre>
+          </div>
+
+          <!-- Schéma Ladder SVG Bascule T -->
+          <div class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">Schéma Ladder (LD) — Bascule T sur front montant (↑P) + Sortie</span>
+            </div>
+            <div class="p-4 overflow-x-auto bg-slate-50 dark:bg-slate-950 flex justify-center">
+              <svg class="ld-svg w-full max-w-[680px] h-auto text-slate-900 dark:text-slate-100" viewBox="0 0 680 230" xmlns="http://www.w3.org/2000/svg">
+                <line x1="25" y1="15" x2="25" y2="215" stroke="currentColor" stroke-width="3"/>
+                <line x1="655" y1="15" x2="655" y2="215" stroke="currentColor" stroke-width="3"/>
+
+                <!-- Réseau 1 : FM_Marche := ↑P Marche -->
+                <text x="40" y="28" font-size="11" font-weight="700" class="fill-emerald-600 dark:fill-emerald-400 ld-sans">R1 : Détection front montant</text>
+                <line x1="25" y1="58" x2="120" y2="58" stroke="currentColor" stroke-width="2"/>
+                <line x1="120" y1="43" x2="120" y2="73" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="148" y1="43" x2="148" y2="73" stroke="currentColor" stroke-width="2.5"/>
+                <text x="134" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">↑P</text>
+                <text x="134" y="37" text-anchor="middle" font-size="10.5" fill="currentColor">Marche</text>
+                <line x1="148" y1="58" x2="540" y2="58" stroke="currentColor" stroke-width="2"/>
+                <path d="M 548 43 A 16 16 0 0 0 548 73" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M 564 43 A 16 16 0 0 1 564 73" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <text x="556" y="37" text-anchor="middle" font-size="10.5" fill="currentColor">FM_Marche</text>
+                <line x1="572" y1="58" x2="655" y2="58" stroke="currentColor" stroke-width="2"/>
+
+                <!-- Réseau 2 : Bascule XOR (FM_Marche . /Etat) + (/FM_Marche . Etat) -->
+                <text x="40" y="96" font-size="11" font-weight="700" class="fill-emerald-600 dark:fill-emerald-400 ld-sans">R2 : Bascule T (Etat := FM_Marche XOR Etat)</text>
+                <!-- Branche haute -->
+                <line x1="25" y1="122" x2="120" y2="122" stroke="currentColor" stroke-width="2"/>
+                <line x1="120" y1="110" x2="120" y2="134" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="142" y1="110" x2="142" y2="134" stroke="currentColor" stroke-width="2.5"/>
+                <text x="131" y="106" text-anchor="middle" font-size="10" fill="currentColor">FM_Marche</text>
+                <line x1="142" y1="122" x2="260" y2="122" stroke="currentColor" stroke-width="2"/>
+                <line x1="260" y1="110" x2="260" y2="134" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="282" y1="110" x2="282" y2="134" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="260" y1="133" x2="282" y2="111" stroke="currentColor" stroke-width="2"/>
+                <text x="271" y="106" text-anchor="middle" font-size="10" fill="currentColor">Etat</text>
+                <line x1="282" y1="122" x2="360" y2="122" stroke="currentColor" stroke-width="2"/>
+
+                <!-- Branche basse -->
+                <line x1="70" y1="122" x2="70" y2="156" stroke="currentColor" stroke-width="2"/>
+                <line x1="70" y1="156" x2="120" y2="156" stroke="currentColor" stroke-width="2"/>
+                <line x1="120" y1="144" x2="120" y2="168" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="142" y1="144" x2="142" y2="168" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="120" y1="167" x2="142" y2="145" stroke="currentColor" stroke-width="2"/>
+                <line x1="142" y1="156" x2="260" y2="156" stroke="currentColor" stroke-width="2"/>
+                <line x1="260" y1="144" x2="260" y2="168" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="282" y1="144" x2="282" y2="168" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="282" y1="156" x2="360" y2="156" stroke="currentColor" stroke-width="2"/>
+                <line x1="360" y1="122" x2="360" y2="156" stroke="currentColor" stroke-width="2"/>
+                <line x1="360" y1="122" x2="540" y2="122" stroke="currentColor" stroke-width="2"/>
+                <path d="M 548 107 A 16 16 0 0 0 548 137" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M 564 107 A 16 16 0 0 1 564 137" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <text x="556" y="102" text-anchor="middle" font-size="10.5" fill="currentColor">Etat</text>
+                <line x1="572" y1="122" x2="655" y2="122" stroke="currentColor" stroke-width="2"/>
+
+                <!-- Réseau 3 : Commande Voyant -->
+                <text x="40" y="182" font-size="11" font-weight="700" class="fill-slate-500 dark:fill-slate-400 ld-sans">R3 : Sortie Voyant</text>
+                <line x1="25" y1="202" x2="120" y2="202" stroke="currentColor" stroke-width="2"/>
+                <line x1="120" y1="190" x2="120" y2="214" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="142" y1="190" x2="142" y2="214" stroke="currentColor" stroke-width="2.5"/>
+                <text x="131" y="187" text-anchor="middle" font-size="10" fill="currentColor">Etat</text>
+                <line x1="142" y1="202" x2="260" y2="202" stroke="currentColor" stroke-width="2"/>
+                <line x1="260" y1="190" x2="260" y2="214" stroke="currentColor" stroke-width="2.5"/>
+                <line x1="282" y1="190" x2="282" y2="214" stroke="currentColor" stroke-width="2.5"/>
+                <text x="271" y="187" text-anchor="middle" font-size="10" fill="currentColor">Horloge</text>
+                <line x1="282" y1="202" x2="540" y2="202" stroke="currentColor" stroke-width="2"/>
+                <path d="M 548 187 A 16 16 0 0 0 548 217" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M 564 187 A 16 16 0 0 1 564 217" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <text x="556" y="183" text-anchor="middle" font-size="10.5" fill="currentColor">Voyant</text>
+                <line x1="572" y1="202" x2="655" y2="202" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ONGLET 3 : EXERCICE 6 — char_yo (Chariot droit)
+         ============================================================ -->
+    <section id="tab-ex6" class="tab-panel hidden space-y-6">
+      <!-- Synoptique animé interactif du chariot droit -->
+      <div class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 uppercase">Synoptique SCADA interactif</span>
+            <h2 class="text-lg sm:text-xl font-bold mt-0.5">Exercice 6 — Bloc <code class="font-mono">char_yo</code> (Chariot droit)</h2>
+          </div>
+          <div id="statusInterlock" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+            État : Prêt (Pince haute)
+          </div>
+        </div>
+
+        <!-- Rail & Chariot animé -->
+        <div class="relative rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 h-48 overflow-hidden select-none">
+          <!-- Rail horizontal -->
+          <div class="absolute left-8 right-8 top-10 h-3 bg-slate-400 dark:bg-slate-700 rounded-full"></div>
+          <!-- Fin de course Gauche -->
+          <div id="fdcGEl" class="absolute left-5 top-6 flex flex-col items-center">
+            <div class="w-4 h-10 rounded bg-slate-400 dark:bg-slate-600 border border-slate-500 transition-colors"></div>
+            <span class="text-[10px] font-mono font-bold mt-1">FDC_G</span>
+          </div>
+          <!-- Fin de course Droite -->
+          <div id="fdcDEl" class="absolute right-5 top-6 flex flex-col items-center">
+            <div class="w-4 h-10 rounded bg-slate-400 dark:bg-slate-600 border border-slate-500 transition-colors"></div>
+            <span class="text-[10px] font-mono font-bold mt-1">FDC_D</span>
+          </div>
+
+          <!-- Chariot mobile -->
+          <div id="chariotEl" class="absolute top-6 transition-none" style="left: 42%;">
+            <div class="w-20 h-11 rounded-lg bg-indigo-600 dark:bg-indigo-500 border-2 border-indigo-300 shadow-lg flex items-center justify-center text-white text-[11px] font-mono font-bold">
+              CD
+            </div>
+            <!-- Tige & Pince -->
+            <div id="pinceEl" class="mx-auto w-2 bg-slate-500 dark:bg-slate-300 transition-all duration-300" style="height: 22px;"></div>
+            <div class="mx-auto w-10 h-4 border-x-4 border-b-4 border-amber-500 rounded-b-sm"></div>
+          </div>
+        </div>
+
+        <!-- Commandes du pupitre Chariot -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button id="btnChG" type="button"
+            class="py-3 px-4 rounded-xl text-xs sm:text-sm font-mono font-bold border-2 border-sky-600 text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 active:bg-sky-600 active:text-white transition-colors select-none">
+            ◀ MAINTENIR GAUCHE (CD_KM_G)
+          </button>
+
+          <button id="btnPince" type="button"
+            class="py-3 px-4 rounded-xl text-xs sm:text-sm font-mono font-bold border-2 border-amber-500 text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors">
+            Pince : <span id="lblPince">HAUTE (FDC_H = 1)</span>
+          </button>
+
+          <button id="btnChD" type="button"
+            class="py-3 px-4 rounded-xl text-xs sm:text-sm font-mono font-bold border-2 border-sky-600 text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 active:bg-sky-600 active:text-white transition-colors select-none">
+            MAINTENIR DROITE (CD_KM_D) ▶
+          </button>
+        </div>
+
+        <!-- État booléen des E/S -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-[11px] font-mono">
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">FDC_G : <strong id="valFdcG">0</strong></div>
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">FDC_D : <strong id="valFdcD">0</strong></div>
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">FDC_Pince_H : <strong id="valFdcPince">1</strong></div>
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">CD_KM_G : <strong id="valKmG">0</strong></div>
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">CD_KM_D : <strong id="valKmD">0</strong></div>
+        </div>
+      </div>
+
+      <!-- Code ST & Ladder Ex 6 -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700">
+            <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">Structured Text (ST) — DFB char_yo &amp; 2 Instances</span>
+            <button data-copy="code-st-6" class="copy-btn no-print px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors">
+              Copier
+            </button>
+          </div>
+          <pre id="code-st-6" class="p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed"><code><span class="st-kw">FUNCTION_BLOCK</span> <span class="st-type">char_yo</span>
+<span class="st-kw">VAR_INPUT</span>
+    <span class="st-var">Marche</span>          : <span class="st-type">BOOL</span>;  <span class="st-cmt">(* Commande maintenue *)</span>
+    <span class="st-var">Fdc_pince_haute</span> : <span class="st-type">BOOL</span>;  <span class="st-cmt">(* 1 si pince en haut *)</span>
+    <span class="st-var">Fdc_depl</span>        : <span class="st-type">BOOL</span>;  <span class="st-cmt">(* Fin de course du sens visé *)</span>
+    <span class="st-var">Moteur_inv</span>      : <span class="st-type">BOOL</span>;  <span class="st-cmt">(* État moteur sens opposé *)</span>
+<span class="st-kw">END_VAR</span>
+<span class="st-kw">VAR_OUTPUT</span>
+    <span class="st-var">Moteur</span>          : <span class="st-type">BOOL</span>;  <span class="st-cmt">(* Sortie contacteur moteur *)</span>
+<span class="st-kw">END_VAR</span>
+
+<span class="st-var">Moteur</span> := <span class="st-var">Marche</span> <span class="st-kw">AND</span> <span class="st-var">Fdc_pince_haute</span>
+          <span class="st-kw">AND NOT</span> <span class="st-var">Fdc_depl</span> <span class="st-kw">AND NOT</span> <span class="st-var">Moteur_inv</span>;
+<span class="st-kw">END_FUNCTION_BLOCK</span>
+
+<span class="st-cmt">(* ===== 2 INSTANCES POUR LE CHARIOT DROIT (CD) ===== *)</span>
+<span class="st-var">Inst_CD_Gauche</span>(
+    <span class="st-var">Marche</span>          := <span class="st-var">Cmd_CD_G</span>,
+    <span class="st-var">Fdc_pince_haute</span> := <span class="st-var">CD_FDC_pince_H</span>,
+    <span class="st-var">Fdc_depl</span>        := <span class="st-var">CD_FDC_G</span>,
+    <span class="st-var">Moteur_inv</span>      := <span class="st-var">CD_KM_D</span>,
+    <span class="st-var">Moteur</span>          =&gt; <span class="st-var">CD_KM_G</span>
+);
+
+<span class="st-var">Inst_CD_Droite</span>(
+    <span class="st-var">Marche</span>          := <span class="st-var">Cmd_CD_D</span>,
+    <span class="st-var">Fdc_pince_haute</span> := <span class="st-var">CD_FDC_pince_H</span>,
+    <span class="st-var">Fdc_depl</span>        := <span class="st-var">CD_FDC_D</span>,
+    <span class="st-var">Moteur_inv</span>      := <span class="st-var">CD_KM_G</span>,
+    <span class="st-var">Moteur</span>          =&gt; <span class="st-var">CD_KM_D</span>
+);</code></pre>
+        </div>
+
+        <div class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700">
+            <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">Schéma Ladder (LD) — Logique de sécurité char_yo</span>
+          </div>
+          <div class="p-4 overflow-x-auto bg-slate-50 dark:bg-slate-950 flex justify-center">
+            <svg class="ld-svg w-full max-w-[600px] h-auto text-slate-900 dark:text-slate-100" viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg">
+              <line x1="20" y1="15" x2="20" y2="165" stroke="currentColor" stroke-width="3"/>
+              <line x1="580" y1="15" x2="580" y2="165" stroke="currentColor" stroke-width="3"/>
+
+              <text x="35" y="34" font-size="11" font-weight="700" class="fill-indigo-600 dark:fill-indigo-400 ld-sans">Interne DFB char_yo (4 contacts en série)</text>
+
+              <!-- Ligne unique -->
+              <line x1="20" y1="90" x2="70" y2="90" stroke="currentColor" stroke-width="2"/>
+              <!-- NO Marche -->
+              <line x1="70" y1="75" x2="70" y2="105" stroke="currentColor" stroke-width="2.5"/>
+              <line x1="90" y1="75" x2="90" y2="105" stroke="currentColor" stroke-width="2.5"/>
+              <text x="80" y="65" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">Marche</text>
+              <line x1="90" y1="90" x2="170" y2="90" stroke="currentColor" stroke-width="2"/>
+              <!-- NO Fdc_pince_haute -->
+              <line x1="170" y1="75" x2="170" y2="105" stroke="currentColor" stroke-width="2.5"/>
+              <line x1="190" y1="75" x2="190" y2="105" stroke="currentColor" stroke-width="2.5"/>
+              <text x="180" y="65" text-anchor="middle" font-size="9.5" font-weight="600" fill="currentColor">Fdc_pince_H</text>
+              <line x1="190" y1="90" x2="275" y2="90" stroke="currentColor" stroke-width="2"/>
+              <!-- NF Fdc_depl -->
+              <line x1="275" y1="75" x2="275" y2="105" stroke="currentColor" stroke-width="2.5"/>
+              <line x1="295" y1="75" x2="295" y2="105" stroke="currentColor" stroke-width="2.5"/>
+              <line x1="275" y1="104" x2="295" y2="76" stroke="currentColor" stroke-width="2"/>
+              <text x="285" y="65" text-anchor="middle" font-size="9.5" font-weight="600" fill="currentColor">Fdc_depl</text>
+              <line x1="295" y1="90" x2="375" y2="90" stroke="currentColor" stroke-width="2"/>
+              <!-- NF Moteur_inv -->
+              <line x1="375" y1="75" x2="375" y2="105" stroke="currentColor" stroke-width="2.5"/>
+              <line x1="395" y1="75" x2="395" y2="105" stroke="currentColor" stroke-width="2.5"/>
+              <line x1="375" y1="104" x2="395" y2="76" stroke="currentColor" stroke-width="2"/>
+              <text x="385" y="65" text-anchor="middle" font-size="9.5" font-weight="600" fill="currentColor">Moteur_inv</text>
+              <line x1="395" y1="90" x2="480" y2="90" stroke="currentColor" stroke-width="2"/>
+              <!-- Bobine Moteur -->
+              <path d="M 488 75 A 16 16 0 0 0 488 105" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M 504 75 A 16 16 0 0 1 504 105" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <text x="496" y="65" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">Moteur</text>
+              <line x1="512" y1="90" x2="580" y2="90" stroke="currentColor" stroke-width="2"/>
+
+              <text x="35" y="142" font-size="10.5" class="fill-slate-500 dark:fill-slate-400 ld-sans">Interverrouillage croisé : CD_KM_G et CD_KM_D ne peuvent jamais être actifs simultanément.</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="no-print border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+    TP Automatique Industrielle — Système « Traitement de surface » • ST &amp; Ladder (IEC 61131-3) • Prêt pour GitHub Pages
+  </footer>
+
+  <script>
+    // ====== THÈME SOMBRE / CLAIR ======
+    const htmlEl = document.documentElement;
+    const savedTheme = localStorage.getItem('tp_ts_theme');
+    if (savedTheme === 'light') htmlEl.classList.remove('dark');
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('tp_ts_theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // ====== IMPRIMER & TÉLÉCHARGER ======
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const content = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tp_traitement_surface.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // ====== COPIER LE CODE ST ======
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        const text = target.innerText;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        const orig = btn.textContent;
+        btn.textContent = 'Copié !';
+        setTimeout(() => btn.textContent = orig, 1400);
+      });
+    });
+
+    // ====== NAVIGATION PAR ONGLETS ======
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.tab;
+        tabBtns.forEach(b => {
+          b.className = 'tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        });
+        btn.className = 'tab-btn flex-1 min-w-[140px] px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-sky-600 text-white shadow-sm';
+        tabPanels.forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + id).classList.remove('hidden');
+      });
+    });
+
+    // ====== HORLOGES SYSTÈME (%S6 = 1 Hz, %S4 = 10 Hz) ======
+    let s6 = false; // 1 Hz -> bascule toutes les 500 ms
+    let s4 = false; // 10 Hz -> bascule toutes les 50 ms
+    let cdHaut = false, cdBas = false;
+    let etatBascule = false;
+
+    const sysS6Dot = document.getElementById('sysS6Dot');
+    const sysS4Dot = document.getElementById('sysS4Dot');
+    const ledBleu = document.getElementById('ledBleu');
+    const ledRouge = document.getElementById('ledRouge');
+    const ledVert = document.getElementById('ledVert');
+    const ledOrange = document.getElementById('ledOrange');
+
+    function updateLeds() {
+      sysS6Dot.className = 'w-3.5 h-3.5 rounded-full ' + (s6 ? 'led-green-on' : 'led-off');
+      sysS4Dot.className = 'w-3.5 h-3.5 rounded-full ' + (s4 ? 'led-orange-on' : 'led-off');
+      ledBleu.className = 'w-10 h-10 rounded-full shrink-0 ' + ((cdHaut && s6) ? 'led-blue-on' : 'led-off');
+      ledRouge.className = 'w-10 h-10 rounded-full shrink-0 ' + ((cdBas && s4) ? 'led-red-on' : 'led-off');
+      ledVert.className = 'w-11 h-11 rounded-full ' + ((etatBascule && s6) ? 'led-green-on' : 'led-off');
+      ledOrange.className = 'w-11 h-11 rounded-full ' + ((etatBascule && s4) ? 'led-orange-on' : 'led-off');
+    }
+
+    setInterval(() => { s6 = !s6; updateLeds(); }, 500);
+    setInterval(() => { s4 = !s4; updateLeds(); }, 50);
+
+    // ====== CONTRÔLES EX 4 ======
+    document.getElementById('btnCdHaut').addEventListener('click', () => {
+      cdHaut = !cdHaut;
+      document.getElementById('lblCdHaut').textContent = cdHaut ? '1' : '0';
+      updateLeds();
+    });
+    document.getElementById('btnCdBas').addEventListener('click', () => {
+      cdBas = !cdBas;
+      document.getElementById('lblCdBas').textContent = cdBas ? '1' : '0';
+      updateLeds();
+    });
+
+    // ====== CONTRÔLES EX 5 (Bascule T sur front montant) ======
+    document.getElementById('btnCgBas').addEventListener('click', () => {
+      etatBascule = !etatBascule;
+      const lbl = document.getElementById('lblEtatBascule');
+      lbl.textContent = etatBascule ? '1 (CLIGNOTE)' : '0 (ARRÊT)';
+      lbl.className = 'font-bold ' + (etatBascule ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500');
+      updateLeds();
+    });
+
+    // ====== SIMULATEUR EX 6 (Chariot droit char_yo) ======
+    let pos = 42; // % horizontal [6 .. 78]
+    let pinceHaute = true;
+    let cmdG = false, cmdD = false;
+    let kmG = false, kmD = false;
+
+    const chariotEl = document.getElementById('chariotEl');
+    const pinceEl = document.getElementById('pinceEl');
+    const fdcGEl = document.getElementById('fdcGEl').firstElementChild;
+    const fdcDEl = document.getElementById('fdcDEl').firstElementChild;
+    const statusEl = document.getElementById('statusInterlock');
+
+    document.getElementById('btnPince').addEventListener('click', () => {
+      pinceHaute = !pinceHaute;
+      pinceEl.style.height = pinceHaute ? '22px' : '74px';
+      document.getElementById('lblPince').textContent = pinceHaute ? 'HAUTE (FDC_H = 1)' : 'BASSE (FDC_H = 0)';
+      document.getElementById('valFdcPince').textContent = pinceHaute ? '1' : '0';
+    });
+
+    const bindHold = (id, onChange) => {
+      const el = document.getElementById(id);
+      const start = (e) => { e.preventDefault(); onChange(true); };
+      const stop = () => onChange(false);
+      el.addEventListener('mousedown', start);
+      el.addEventListener('touchstart', start, { passive: false });
+      window.addEventListener('mouseup', stop);
+      window.addEventListener('touchend', stop);
+      el.addEventListener('mouseleave', stop);
+    };
+    bindHold('btnChG', v => cmdG = v);
+    bindHold('btnChD', v => cmdD = v);
+
+    setInterval(() => {
+      const fdcG = pos <= 6;
+      const fdcD = pos >= 78;
+
+      // Équations exactes du bloc char_yo
+      kmG = cmdG && pinceHaute && !fdcG && !kmD;
+      kmD = cmdD && pinceHaute && !fdcD && !kmG;
+
+      if (kmG) pos = Math.max(6, pos - 0.8);
+      if (kmD) pos = Math.min(78, pos + 0.8);
+
+      chariotEl.style.left = pos + '%';
+      fdcGEl.className = 'w-4 h-10 rounded border transition-colors ' + (fdcG ? 'bg-amber-400 border-amber-600' : 'bg-slate-400 dark:bg-slate-600 border-slate-500');
+      fdcDEl.className = 'w-4 h-10 rounded border transition-colors ' + (fdcD ? 'bg-amber-400 border-amber-600' : 'bg-slate-400 dark:bg-slate-600 border-slate-500');
+
+      document.getElementById('valFdcG').textContent = fdcG ? '1' : '0';
+      document.getElementById('valFdcD').textContent = fdcD ? '1' : '0';
+      document.getElementById('valKmG').textContent = kmG ? '1' : '0';
+      document.getElementById('valKmD').textContent = kmD ? '1' : '0';
+
+      if (!pinceHaute && (cmdG || cmdD)) {
+        statusEl.textContent = 'Sécurité : Pince basse — déplacement bloqué';
+        statusEl.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
+      } else if (kmG) {
+        statusEl.textContent = 'Mouvement : Déplacement GAUCHE (CD_KM_G = 1)';
+        statusEl.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800';
+      } else if (kmD) {
+        statusEl.textContent = 'Mouvement : Déplacement DROITE (CD_KM_D = 1)';
+        statusEl.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800';
+      } else {
+        statusEl.textContent = pinceHaute ? 'État : Prêt (Pince haute)' : 'État : Pince basse (verrouillé)';
+        statusEl.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+      }
+    }, 25);
+  </script>
+</body>
+</html>
